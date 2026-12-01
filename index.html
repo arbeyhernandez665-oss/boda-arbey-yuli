@@ -196,7 +196,7 @@ footer .script{font-size:52px;color:#fff}
     <h2 class="title script">¡Dijo que sí!</h2>
     <p class="lead">El momento en que comenzó nuestro “para siempre”.</p>
     <div class="video-card">
-      <video id="video" controls playsinline preload="metadata" poster="assets/video-poster.jpg" src="assets/video.mp4"></video>
+      <video id="video" muted loop autoplay playsinline preload="metadata" poster="assets/video-poster.jpg" src="assets/video.mp4"></video>
     </div>
   </div>
 </section>
@@ -330,10 +330,9 @@ document.getElementById('openBtn').addEventListener('click',()=>{
   playMusic(); petals();
 });
 musicBtn.addEventListener('click',()=> song.paused ? playMusic() : (song.pause(), setPlaying(false)));
-// Pausar la música cuando se reproduce el video, y retomarla al terminar
-let resume = false;
-video.addEventListener('play',()=>{ resume = !song.paused; song.pause(); setPlaying(false); });
-video.addEventListener('pause',()=>{ if(resume){ playMusic(); resume=false; } });
+// Video sin audio: se reproduce solo cuando está en pantalla, la música sigue sonando
+video.muted = true;
+new IntersectionObserver(es=>es.forEach(e=> e.isIntersecting ? video.play().catch(()=>{}) : video.pause()),{threshold:.3}).observe(video);
 
 // Cuenta regresiva
 const pad = n => String(n).padStart(2,'0');
