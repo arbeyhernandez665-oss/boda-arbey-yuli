@@ -6,6 +6,7 @@ function crearFormulario() {
   form.setConfirmationMessage('¡Gracias! Tus datos quedaron registrados.');
 
   form.addTextItem().setTitle('Nombre completo').setRequired(true);
+  form.addTextItem().setTitle('Código de asesor').setRequired(true);
 
   var cedula = form.addTextItem().setTitle('Cédula').setRequired(true);
   var telefono = form.addTextItem().setTitle('Teléfono celular').setRequired(true);
