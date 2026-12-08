@@ -97,6 +97,10 @@ section{padding:84px 16px;text-align:center;position:relative}
 
 .swatches{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:16px}
 .swatches span{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 10px rgba(43,93,133,.18)}
+.reserved{margin-top:20px;padding-top:16px;border-top:1px dashed var(--blue)}
+.swatches.no span{position:relative;width:40px;height:40px;border:2px solid #c9d9e6}
+.swatches.no span::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;background:#d1495b;border-radius:2px;transform:rotate(45deg)}
+.reserved-names{font-size:13px;margin-top:8px;color:#d1495b;font-weight:500}
 .map{margin-top:26px;border-radius:22px;overflow:hidden;border:6px solid #fff;box-shadow:0 12px 30px rgba(43,93,133,.18)}
 .map iframe{width:100%;height:320px;border:0;display:block}
 .actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:22px}
@@ -244,12 +248,20 @@ footer .script{font-size:52px;color:#fff}
         <h3>Código de vestimenta</h3>
         <p><strong>Colores pasteles claros</strong><br>Te sugerimos tonos suaves como estos:</p>
         <div class="swatches" aria-label="Colores sugeridos">
-          <span style="background:#cfe6f7" title="Azul cielo"></span>
           <span style="background:#f7d6e0" title="Rosa palo"></span>
           <span style="background:#e3d7f3" title="Lila"></span>
           <span style="background:#d5efe2" title="Verde menta"></span>
           <span style="background:#fbecc8" title="Amarillo vainilla"></span>
           <span style="background:#f9dccb" title="Durazno"></span>
+          <span style="background:#e8e2d6" title="Beige"></span>
+        </div>
+        <div class="reserved">
+          <p><strong>Colores reservados para los novios</strong><br>Por favor evita vestir de:</p>
+          <div class="swatches no" aria-label="Colores reservados">
+            <span style="background:#a9d4f5" title="Azul cielo"></span>
+            <span style="background:#ffffff" title="Blanco"></span>
+          </div>
+          <p class="reserved-names">Azul cielo · Blanco</p>
         </div>
       </div>
       <div class="card">
