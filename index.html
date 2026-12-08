@@ -103,7 +103,7 @@ section{padding:84px 16px;text-align:center;position:relative}
 
 /* ---------- Galería ---------- */
 .gallery{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:30px}
-.gallery img{width:100%;aspect-ratio:3/5;object-fit:cover;border-radius:18px;border:5px solid #fff;box-shadow:0 10px 26px rgba(43,93,133,.2);cursor:zoom-in;transition:transform .3s}
+.gallery img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:18px;border:5px solid #fff;box-shadow:0 10px 26px rgba(43,93,133,.2);cursor:zoom-in;transition:transform .3s}
 .gallery img:hover{transform:scale(1.02)}
 #lightbox{position:fixed;inset:0;background:rgba(20,40,60,.92);display:none;place-items:center;z-index:60;padding:16px}
 #lightbox.open{display:grid}
@@ -123,6 +123,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);border-col
 .choice input:checked+label{background:var(--navy);color:#fff;border-color:var(--navy)}
 form .btn{width:100%;justify-content:center;margin-top:22px;background:#25d366}
 form .btn:hover{background:#1ebe5b}
+form .btn:disabled{opacity:.6;cursor:wait}
+#thanks{display:none;background:#fff;color:var(--ink);border-radius:24px;padding:34px 22px;margin:30px auto 0;max-width:480px;box-shadow:0 20px 40px rgba(0,0,0,.18)}
+#thanks .big{font-size:54px}
+#thanks h3{font-size:44px;color:var(--navy);line-height:1.2}
 .note{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
 .deadline{margin-top:14px;font-size:14px}
 
@@ -263,8 +267,8 @@ footer .script{font-size:52px;color:#fff}
     <div class="kicker">Momentos</div>
     <h2 class="title script">Nosotros</h2>
     <div class="gallery">
-      <img src="assets/foto1.jpg" alt="Arbey y Yuli abrazados frente al lago">
-      <img src="assets/foto2.jpg" alt="Yuli mostrando su anillo de compromiso junto a Arbey">
+      <img src="assets/foto3.jpg" alt="Arbey y Yuli frente al Palacio de la Cultura en Medellín" style="object-position:46% center">
+      <img src="assets/foto4.jpg" alt="Arbey y Yuli en un adorno navideño">
     </div>
   </div>
 </section>
@@ -279,7 +283,10 @@ footer .script{font-size:52px;color:#fff}
 
     <form id="rsvpForm" novalidate>
       <label for="name">Nombre completo</label>
-      <input id="name" required placeholder="Escribe tu nombre">
+      <input id="name" name="nombre" required placeholder="Escribe tu nombre" autocomplete="name">
+
+      <label for="phone">Celular</label>
+      <input id="phone" name="celular" type="tel" inputmode="tel" placeholder="300 000 0000" autocomplete="tel">
 
       <label>¿Asistirás?</label>
       <div class="choice">
@@ -289,17 +296,23 @@ footer .script{font-size:52px;color:#fff}
 
       <div id="guestsBox">
         <label for="guests">Número de personas (incluyéndote)</label>
-        <select id="guests">
+        <select id="guests" name="personas">
           <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
         </select>
       </div>
 
       <label for="msg">Mensaje para los novios (opcional)</label>
-      <textarea id="msg" rows="3" placeholder="Unas palabras bonitas…"></textarea>
+      <textarea id="msg" name="mensaje" rows="3" placeholder="Unas palabras bonitas…"></textarea>
 
-      <button class="btn" type="submit">✅ Confirmar por WhatsApp</button>
-      <p class="note">Se abrirá WhatsApp con tu confirmación lista para enviar.</p>
+      <button class="btn" type="submit" id="sendBtn">✅ Confirmar asistencia</button>
+      <p class="note" id="formNote">Tu respuesta queda registrada en nuestra lista de invitados.</p>
     </form>
+
+    <div id="thanks">
+      <div class="big" id="thanksIco">💙</div>
+      <h3 id="thanksTitle" class="script">¡Gracias!</h3>
+      <p id="thanksText">Recibimos tu confirmación.</p>
+    </div>
   </div>
 </section>
 
@@ -314,6 +327,9 @@ footer .script{font-size:52px;color:#fff}
 /* ======= CONFIGURACIÓN ======= */
 // Número de WhatsApp que recibe las confirmaciones (código de país + número, sin + ni espacios)
 const WHATSAPP = "573156321876";
+// URL de la aplicación web de Google Apps Script (termina en /exec) que guarda las respuestas en el Excel.
+// Si está vacía, la confirmación se envía por WhatsApp.
+const SHEET_URL = "";
 const EVENT_DATE = new Date("2027-01-10T17:00:00-05:00"); // hora Colombia
 /* ============================= */
 
@@ -379,13 +395,30 @@ const form=document.getElementById('rsvpForm');
 form.querySelectorAll('input[name=attend]').forEach(r=>r.addEventListener('change',()=>{
   document.getElementById('guestsBox').style.display = form.attend.value==='si' ? '' : 'none';
 }));
-form.addEventListener('submit',e=>{
+if(!SHEET_URL){ document.getElementById('sendBtn').textContent='✅ Confirmar por WhatsApp'; document.getElementById('formNote').textContent='Se abrirá WhatsApp con tu confirmación lista para enviar.'; }
+form.addEventListener('submit',async e=>{
   e.preventDefault();
   const name=document.getElementById('name').value.trim();
   if(!name){ document.getElementById('name').focus(); return; }
   const yes = form.attend.value==='si';
-  const n = document.getElementById('guests').value;
+  const n = yes ? document.getElementById('guests').value : '0';
   const msg = document.getElementById('msg').value.trim();
+  const first = name.split(' ')[0];
+  if(SHEET_URL){
+    const btn=document.getElementById('sendBtn'); btn.disabled=true; btn.textContent='Enviando…';
+    try{
+      await fetch(SHEET_URL,{method:'POST',mode:'no-cors',body:new URLSearchParams({
+        nombre:name, celular:document.getElementById('phone').value.trim(), asiste:yes?'Sí':'No', personas:n, mensaje:msg })});
+      form.style.display='none'; document.getElementById('thanks').style.display='block';
+      document.getElementById('thanksIco').textContent = yes ? '💍' : '💙';
+      document.getElementById('thanksTitle').textContent = yes ? `¡Gracias, ${first}!` : `Gracias, ${first}`;
+      document.getElementById('thanksText').textContent = yes
+        ? `Confirmamos ${n==='1'?'1 persona':n+' personas'}. ¡Te esperamos el domingo 10 de enero a las 5:00 p. m.!`
+        : 'Recibimos tu respuesta. Te vamos a extrañar, gracias por tus buenos deseos.';
+      if(yes) petals();
+    }catch(err){ btn.disabled=false; btn.textContent='✅ Confirmar asistencia'; alert('No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.'); }
+    return;
+  }
   let text = yes
     ? `¡Hola Arbey y Yuli! 💙 Soy *${name}* y confirmo mi asistencia a su boda el domingo 10 de enero de 2027. Asistiremos: *${n}* persona(s).`
     : `¡Hola Arbey y Yuli! 💙 Soy *${name}*. Lamentablemente no podré asistir a su boda, pero les deseo muchas bendiciones.`;
